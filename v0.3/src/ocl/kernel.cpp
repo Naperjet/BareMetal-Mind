@@ -3,7 +3,7 @@
 #include <fstream>
 #include <iterator>
 #include <utility>
-
+ 
 namespace p1::ocl
 {
   Kernel::Kernel(const Context& ctx, const std::string& source_path, const std::string& kernel_name) 
