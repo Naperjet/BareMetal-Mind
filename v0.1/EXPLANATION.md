@@ -1,6 +1,7 @@
 # How a Single Perceptron Works — v0.1
 
 *Version:* v0.1 — Single Perceptron in C++
+
 *Audience:* written for a control systems engineer transitioning from MATLAB to C++/GPU computing.
 
 ---
