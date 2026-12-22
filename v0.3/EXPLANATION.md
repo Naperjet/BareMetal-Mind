@@ -1,7 +1,9 @@
 # How Batch Processing Works — v0.3
 
 *Version:* v0.3 — Batch Processing (Multiple Perceptrons in Parallel)
+
 *Audience:* written for a control systems engineer transitioning from MATLAB to C++/GPU computing.
+
 *Prerequisites:* [`v0.1/EXPLANATION.md`](../v0.1/EXPLANATION.md) (the neuron and its learning), [`v0.2/EXPLANATION.md`](../v0.2/EXPLANATION.md) (the OpenCL execution model).
 
 ---
