@@ -1,7 +1,9 @@
 # How the OpenCL Forward Pass Works — v0.2
 
 *Version:* v0.2 — Forward pass in OpenCL
+
 *Audience:* written for a control systems engineer transitioning from MATLAB to C++/GPU computing.
+
 *Prerequisite:* [`v0.1/EXPLANATION.md`](../v0.1/EXPLANATION.md) — the arithmetic (§2, §5) is unchanged; this stage changes only *where* and *how* it executes.
 
 ---
