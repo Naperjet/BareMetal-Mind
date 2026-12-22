@@ -36,3 +36,24 @@ All notable changes to this project are documented in this file. Versions follow
 - Fixed per-call overhead ≈ 95 µs end-to-end; kernel-only floor ≈ 11 µs — CPU wins for a single perceptron at every size (honest result)
 - Kernel-only first beats CPU at n = 65536 (126 µs vs 217 µs) while end-to-end still loses to transfers → data residency is the design lever
 - Single-work-group parallelism saturates at large n (2.41 ms vs CPU 2.21 ms at n = 1M) → motivates multi-work-group batch processing (v0.3)
+
+## [v0.3] — Batch Processing (Multiple Perceptrons in Parallel)
+
+### Added
+
+- `PerceptronLayer` (CPU reference): m neurons sharing one input, batched forward `Y = X·Wᵀ + b`, verified against v0.1's `Perceptron` via the executable identity *a 1-neuron layer ≡ a standalone Perceptron*
+- `GPUPerceptronLayer`: 2D-NDRange batch kernel (`kernels/batch_forward.cl`), one work-item per output element, work-groups (1, P=256), padded + guarded; weights uploaded transposed (n×m) for unit-stride inner loops
+- Persistent device buffers sized by `max_batch`; resident-data API (`upload_batch` + `forward_resident`) separated from end-to-end `forward`
+- `Kernel::enqueue_2d` RAII wrapper extension
+- Batch-parity tests across (b, n, m) ∈ {(1,16,8), (4,64,16), (16,256,64), (64,4096,128)} for both activations
+- Two benchmarks: fixed-cost amortization across b ∈ {1, 64, 256, 1024} and neuron scaling across m ∈ {1, 8, 64, 512}
+- `v0.3/EXPLANATION.md`: GEMM identity, layout analysis, arithmetic intensity (0.25 FLOP/byte), amortization model
+
+### Results (measured on Intel HD Graphics 520, OpenCL 3.0 NEO)
+
+- Batch correctness: 8192 outputs, max |error| 3.2e-05, tolerance budget used 5.2%
+- GPU crosses over: loses at b=1 (2.2 vs 1.05 µs), wins 8.9× at b=64, 10.1× at b=1024 (n=1024, m=128)
+- Per-sample end-to-end cost amortizes 19× (2 200 → 114 ns) while CPU per-sample cost stays flat
+- Neuron width nearly free on GPU: m 1→512 costs 21× (CPU pays 322×); GPU wins from m=8
+- Kernel is memory-bound by design (naive GEMM baseline) → tiling is v0.5's measured target
+
